@@ -143,3 +143,14 @@ input::placeholder, textarea::placeholder {
         font-size: 15px;
     }
 }
+
+.main-field:has(.ng-invalid.ng-touched) {
+  border-color: red;
+}
+
+.input-error {
+  color: red;
+  font-size: 12px;
+  margin-top: -10px;
+  margin-left: 14px;
+}
