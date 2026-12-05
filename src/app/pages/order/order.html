@@ -1,6 +1,6 @@
-<app-header />
+<div id="map"></div>
 
-<div class="main-map" id="map"></div>
+<app-header />
 
 <aside class="main" id="sidebar">
     <div class="main-header">
@@ -14,17 +14,22 @@
             <div class="main-fields">
                 <div class="main-field" id="fromField">
                     <div class="main-pin"></div>
-                    <input id="from" formControlName="from" [attr.disabled]="orderId() ? true : null" (input)="calculationResult.set(null)" placeholder="Откуда: начните вводить адрес" autocomplete="off"/>
+                    <input id="from" formControlName="from" [attr.disabled]="!!orderId()"
+                        placeholder="Откуда: начните вводить адрес" autocomplete="off" />
+                    <div class="main-ac" id="fromAc" role="listbox" aria-label="Подсказки адресов"></div>
                 </div>
                 @if (this.routeForm.get('from')?.invalid && (this.routeForm.get('from')?.dirty || this.routeForm.get('from')?.touched)) {
                     <label for="from" class="input-error">Заполните поле Откуда</label>
                 }
                 <div class="main-field" id="toField">
                     <div class="main-pin"></div>
-                    <input id="to" formControlName="to" [attr.disabled]="orderId() ? true : null" (input)="calculationResult.set(null)" placeholder="Куда: начните вводить адрес" autocomplete="off"/>
+                    <input id="to" formControlName="to" [attr.disabled]="!!orderId()"
+                        placeholder="Куда: начните вводить адрес" autocomplete="off" />
+                    <div class="main-ac" id="toAc" role="listbox" aria-label="Подсказки адресов"></div>
                 </div>
-                @if (this.routeForm.get('to')?.invalid && (this.routeForm.get('to')?.dirty || this.routeForm.get('to')?.touched)) {
-                    <label for="to" class="input-error">Заполните поле Куда</label>
+                @if (this.routeForm.get('to')?.invalid && (this.routeForm.get('to')?.dirty ||
+                this.routeForm.get('to')?.touched)) {
+                <label for="from" class="input-error">Заполните поле Куда</label>
                 }
             </div>
         </div>
@@ -35,11 +40,11 @@
                 @for (size of sizes; track size.value) {
                     <div class="main-size-card" [class.is-active]="routeForm.value.size === size.value" (click)="selectSize(size.value)">
                         <div class="main-size-top">
-                            <div class="main-size-label">{{ size.label | uppercase }}</div>
+                            <div class="main-size-label">{{ size.value | uppercase }}</div>
                             <div class="main-size-rate">{{ size.rate }} ₽/км</div>
                         </div>
-                        <div class="main-size-media">
-                            <img [src]="size.img" [alt]="size.label"/>
+                        <div class="main-size-media" [class]="size.value === 'max' ? 'main-size-media-palleta' : ''">
+                            <img [src]="'images/sizes/' + size.value + '.png'" [alt]="size.value" />
                         </div>
                         <div class="main-size-description" [innerHTML]="size.description"></div>
                     </div>
@@ -77,42 +82,50 @@
         </div>
 
         <div class="main-order-box">
-            @if (!orderId()) {
-                <div class="main-order-form" id="orderForm" [formGroup]="orderForm" [style.display]="orderId() ? 'none' : null">
-                    <div class="main-order-title">Оформление доставки</div>
-                    <div class="main-block-info-row">
-                        <div class="main-block-title">Контакты</div>
-                        <div class="order-fields">
-                            <div class="main-field">
-                                <input id="name" formControlName="name" placeholder="Ваше имя" autocomplete="off"/>
-                            </div>
-                            @if (this.orderForm.get('name')?.invalid && (this.orderForm.get('name')?.dirty || this.orderForm.get('name')?.touched)) {
-                                <label for="name" class="input-error">Заполните имя</label>
+            <div class="main-order-form" id="orderForm" [formGroup]="orderForm"
+                [style.display]="orderId() ? 'none' : null">
+                <div class="main-order-title">Оформление доставки</div>
+                <div class="main-block-info-row">
+                    <div class="main-block-title">Контакты</div>
+                    <div class="order-fields">
+                        <div class="main-field">
+                            <input id="customerName" formControlName="name" placeholder="Ваше имя" autocomplete="off" />
+                        </div>
+                        <div class="main-field">
+                            <input id="customerPhone" formControlName="phone" placeholder="Ваш телефон"
+                                autocomplete="off" inputmode="tel" />
+                        </div>
+
+                        <div>
+                            @if (this.orderForm.get('name')?.invalid && (this.orderForm.get('name')?.dirty ||
+                            this.orderForm.get('name')?.touched)) {
+                            <label for="customerName" class="input-error">Заполните имя</label>
                             }
-                            <div class="main-field">
-                                <input id="phone" formControlName="phone" placeholder="Ваш телефон" autocomplete="off" inputmode="tel"/>
-                            </div>
-                            @if (this.orderForm.get('phone')?.invalid && (this.orderForm.get('phone')?.dirty || this.orderForm.get('phone')?.touched)) {
-                                <label for="phone" class="input-error">Заполните телефон</label>
+                        </div>
+
+                        <div>
+                            @if (this.orderForm.get('phone')?.invalid && (this.orderForm.get('phone')?.dirty ||
+                            this.orderForm.get('phone')?.touched)) {
+                            <label for="customerName" class="input-error">Заполните телефон</label>
                             }
                         </div>
                     </div>
-                    <div class="main-block-info-row extra-info">
-                        <div class="main-block-title">Дополнительная информация</div>
-                        <div class="main-field textarea">
-                            <textarea formControlName="comment" placeholder="Детали доставки и комментарии"></textarea>
-                        </div>
+                </div>
+                <div class="main-block-info-row extra-info">
+                    <div class="main-block-title">Дополнительная информация</div>
+                    <div class="main-field textarea">
+                        <textarea formControlName="comment" placeholder="Детали доставки и комментарии"></textarea>
                     </div>
-                    <button id="submit" class="button main-submit-request" type="button" [disabled]="!calculationResult() || orderForm.invalid" (click)="submitOrder()">Отправить заявку</button>
                 </div>
-            } @else {
-                <div class="main-order-success is-visible" id="orderSuccess">
-                    <div class="main-success-icon">✓</div>
-                    <div class="main-success-title">Заявка отправлена!</div>
-                    <div class="main-success-title">Номер отправления – <span id="orderId">{{ orderId() }}</span></div>
-                    <div class="main-success-subtitle">Мы скоро свяжемся с вами</div>
-                </div>
-            }
+                <button id="submit" class="button main-submit-request" type="button" [disabled]="!calculationResult() || orderForm.invalid" (click)="submitOrder()">Отправить заявку</button>
+            </div>
+
+            <div class="main-order-success" id="orderSuccess" [class.is-visible]="orderId()">
+                <div class="main-success-icon">✓</div>
+                <div class="main-success-title">Заявка отправлена!</div>
+                <div class="main-success-title">Номер отправления – <span id="orderId">{{ orderId() }}</span></div>
+                <div class="main-success-subtitle">Мы скоро свяжемся с вами</div>
+            </div>
         </div>
     </div>
 </aside>
